@@ -3,9 +3,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from aoc import Puzzle
+from aoc import Puzzle, as_list, is_example
 
-EXAMPLE_SOLUTIONS = {1: 21, 2: 33}
+YEAR = 2026
+DAY = 2
+EXAMPLE_SOLUTIONS = {
+    1: [16, 11, 30, 35, None, None, None],
+    2: [None, None, None, None, 33, 55, 103],
+}
 REAL_SOLUTIONS = {1: 3268, 2: 5575}
 
 WAYPOINTS = list("roygbv")
@@ -28,10 +33,6 @@ def walk_distance(stops, waypoints):
     return total
 
 
-def parse(puzzle: Puzzle):
-    return list(puzzle.text())
-
-
 def part1(data):
     return walk_distance(data, WAYPOINTS)
 
@@ -48,19 +49,31 @@ def part2(data):
     return walk_distance(sorted(data, key=rank.get), WAYPOINTS)
 
 
-def main():
-    example = "--example" in sys.argv
-    puzzle = Puzzle(2026, 2, example=example)
-    data = parse(puzzle)
+def parse(puzzle: Puzzle):
+    return list(puzzle.content)
 
-    p1 = part1(data)
-    p2 = part2(data)
+
+def main():
+    example = is_example()
 
     if example:
-        puzzle.check(p1, EXAMPLE_SOLUTIONS.get(1))
-        puzzle.check(p2, EXAMPLE_SOLUTIONS.get(2))
+        puzzles = Puzzle.examples(YEAR, DAY)
+        pairs = zip(
+            puzzles,
+            as_list(EXAMPLE_SOLUTIONS[1]),
+            as_list(EXAMPLE_SOLUTIONS[2]),
+            strict=True,
+        )
+        for puzzle, solution1, solution2 in pairs:
+            data = parse(puzzle)
+            puzzle.check(part1(data), solution1)
+            puzzle.check(part2(data), solution2)
+
     else:
+        data = parse(Puzzle.load(YEAR, DAY))
+        p1 = part1(data)
         print(f"Part 1: {p1}")
+        p2 = part2(data)
         print(f"Part 2: {p2}")
 
 

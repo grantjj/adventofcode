@@ -1,41 +1,63 @@
-from dataclasses import dataclass
+import argparse
+from dataclasses import dataclass, field
+from enum import Enum
 from pathlib import Path
 
 ROOT = Path(__file__).parent
+
+GridPoint = tuple[int, int]
+Cells = dict[GridPoint, str | int]
+
+
+def is_example() -> bool:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-e", "--example", action="store_true")
+    return parser.parse_args().example
+
+
+def as_list(x) -> list:
+    return x if isinstance(x, list) else [x]
 
 
 @dataclass
 class Puzzle:
     year: int
     day: int
+    content: str = field(repr=False)
     example: bool = False
 
-    @property
-    def path(self) -> Path:
-        suffix = "example" if self.example else "input"
-        return ROOT / str(self.year) / "data" / f"day{self.day}_{suffix}.txt"
+    @staticmethod
+    def _path(year, day, example) -> Path:
+        suffix = "example" if example else "input"
+        return ROOT / str(year) / "data" / f"day{day}_{suffix}.txt"
 
-    def text(self) -> str:
-        return self.path.read_text().rstrip("\n")
+    @classmethod
+    def load(cls, year, day) -> "Puzzle":
+        content = cls._path(year, day, False).read_text().rstrip("\n")
+        return cls(year, day, content)
+
+    @classmethod
+    def examples(cls, year, day, sep="\n=====\n") -> list["Puzzle"]:
+        contents = cls._path(year, day, True).read_text().split(sep)
+        # control for trailing separator with no puzzle
+        stripped = (c.rstrip("\n") for c in contents)
+        return [cls(year, day, c, example=True) for c in stripped if c]
 
     def lines(self) -> list[str]:
-        return self.text().splitlines()
+        return self.content.splitlines()
 
     def blocks(self) -> list[list[str]]:
-        return [b.splitlines() for b in self.text().split("\n\n")]
+        return [b.splitlines() for b in self.content.split("\n\n")]
 
     def split(self, sep: str) -> list[str]:
-        return self.text().split(sep)
+        return self.content.split(sep)
 
     def check(self, value, expected):
-        print(f"Day {self.day} >>> {value}")
-        if self.example:
-            assert value == expected, f"example expected {expected}, got {value}"
-            print("Example passed.")
-
-
-GridPoint = tuple[int, int]
-Cells = dict[GridPoint, str | int]
+        if self.example and expected is not None:
+            msg = f"Day {self.day} >>> {value}"
+            if value != expected:
+                raise SystemExit(f"{msg} FAILED: expected {expected}.")
+            print(f"{msg} Example passed.")
 
 
 class Grid:
@@ -72,3 +94,34 @@ class Grid:
 
     def get(self, point: GridPoint, default=None):
         return self.cells.get(point, default)
+
+
+class Direction(Enum):
+    NORTH = (0, -1)
+    NORTHEAST = (1, -1)
+    EAST = (1, 0)
+    SOUTHEAST = (1, 1)
+    SOUTH = (0, 1)
+    SOUTHWEST = (-1, 1)
+    WEST = (-1, 0)
+    NORTHWEST = (-1, -1)
+
+    @classmethod
+    def cardinals(cls):
+        return [cls.NORTH, cls.EAST, cls.SOUTH, cls.WEST]
+
+    @classmethod
+    def intermediates(cls):
+        return [cls.NORTHEAST, cls.SOUTHEAST, cls.SOUTHWEST, cls.NORTHWEST]
+
+    @classmethod
+    def adjacents(cls):
+        return list(cls)
+
+    @property
+    def dx(self):
+        return self.value[0]
+
+    @property
+    def dy(self):
+        return self.value[1]
