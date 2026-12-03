@@ -4,9 +4,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from aoc import Puzzle
+from aoc import Puzzle, as_list, is_example
 
-EXAMPLE_SOLUTIONS = {1: 161, 2: 48}
+YEAR = 2024
+DAY = 3
+EXAMPLE_SOLUTIONS = {1: [161, None], 2: [None, 48]}
 REAL_SOLUTIONS = {1: 179571322, 2: 103811193}
 
 
@@ -23,7 +25,7 @@ def dont() -> bool:
 
 
 def parse(puzzle: Puzzle):
-    return puzzle.text()
+    return puzzle.content
 
 
 def part1(data):
@@ -47,18 +49,26 @@ def part2(data):
 
 
 def main():
-    example = "--example" in sys.argv
-    puzzle = Puzzle(2024, 3, example=example)
-    data = parse(puzzle)
-
-    p1 = part1(data)
-    p2 = part2(data)
+    example = is_example()
 
     if example:
-        puzzle.check(p1, EXAMPLE_SOLUTIONS.get(1))
-        puzzle.check(p2, EXAMPLE_SOLUTIONS.get(2))
+        puzzles = Puzzle.examples(YEAR, DAY)
+        pairs = zip(
+            puzzles,
+            as_list(EXAMPLE_SOLUTIONS[1]),
+            as_list(EXAMPLE_SOLUTIONS[2]),
+            strict=True,
+        )
+        for puzzle, solution1, solution2 in pairs:
+            data = parse(puzzle)
+            puzzle.check(part1(data), solution1)
+            puzzle.check(part2(data), solution2)
+
     else:
+        data = parse(Puzzle.load(YEAR, DAY))
+        p1 = part1(data)
         print(f"Part 1: {p1}")
+        p2 = part2(data)
         print(f"Part 2: {p2}")
 
 

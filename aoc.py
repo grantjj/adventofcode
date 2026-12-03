@@ -95,6 +95,9 @@ class Grid:
     def get(self, point: GridPoint, default=None):
         return self.cells.get(point, default)
 
+    def find_points(self, value: str | int) -> set[GridPoint]:
+        return {p for p, val in self.cells.items() if val == value}
+
 
 class Direction(Enum):
     NORTH = (0, -1)
