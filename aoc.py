@@ -29,7 +29,7 @@ class Puzzle:
     @staticmethod
     def _path(year, day, example) -> Path:
         suffix = "example" if example else "input"
-        return ROOT / str(year) / "data" / f"day{day}_{suffix}.txt"
+        return ROOT / str(year) / "data" / f"day{day:02d}_{suffix}.txt"
 
     @classmethod
     def load(cls, year, day) -> "Puzzle":
