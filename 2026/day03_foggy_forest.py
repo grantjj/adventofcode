@@ -12,7 +12,7 @@ EXAMPLE_SOLUTIONS = {
     1: [*[1] * 4, *[2] * 4, 5, 30, *[None] * 8],
     2: [*[None] * 10, *[1] * 4, 6, 6, 5, 196],
 }
-REAL_SOLUTIONS = {1: 3268, 2: 5575}
+REAL_SOLUTIONS = {1: 270, 2: 821}
 
 
 def part1(data):
