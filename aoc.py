@@ -92,6 +92,9 @@ class Grid:
     def __repr__(self):
         return f"Grid({len(self.cells)} cells)"
 
+    def __setitem__(self, point: GridPoint, value: str | int) -> None:
+        self.cells[point] = value
+
     def get(self, point: GridPoint, default=None):
         return self.cells.get(point, default)
 
