@@ -4,10 +4,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from aoc import Puzzle, as_list, is_example
+from aoc import Puzzle, as_list, is_example, year_day
 
-YEAR = 2024
-DAY = 7
+YEAR, DAY = year_day(__file__)
+
 EXAMPLE_SOLUTIONS = {1: 3749, 2: 11387}
 REAL_SOLUTIONS = {1: 2664460013123, 2: 426214131924213}
 

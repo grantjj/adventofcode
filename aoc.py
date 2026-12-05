@@ -1,4 +1,5 @@
 import argparse
+import re
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -7,6 +8,14 @@ ROOT = Path(__file__).parent
 
 GridPoint = tuple[int, int]
 Cells = dict[GridPoint, str | int]
+
+
+def year_day(script: str) -> tuple[int, int]:
+    path = Path(script).resolve()
+    day = re.match(r"day(\d+)_", path.stem)
+    if not (path.parent.name.isdigit() and day):
+        raise SystemExit(f"Can't read year/day from {path}")
+    return int(path.parent.name), int(day.group(1))
 
 
 def is_example() -> bool:
